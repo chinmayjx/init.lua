@@ -91,6 +91,13 @@ local openWithTrouble = require("trouble.sources.telescope").open
 
 telescope.setup({
   defaults = {
+    prompt_prefix = "   ",
+    selection_caret = "▎ ",
+    entry_prefix = "  ",
+    sorting_strategy = "ascending",
+    layout_strategy = "horizontal",
+    borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
+    winblend = 0,
     mappings = {
       i = {
         ["<esc>"] = actions.close,
@@ -103,7 +110,11 @@ telescope.setup({
       }
     },
     layout_config = {
-      scroll_speed = 3
+      scroll_speed = 3,
+      width = 0.88,
+      height = 0.80,
+      prompt_position = "top",
+      horizontal = { preview_width = 0.53, preview_cutoff = 110 },
     },
     cache_picker = {
       num_pickers = 10,

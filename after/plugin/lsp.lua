@@ -1,13 +1,7 @@
-local setupUI = function(opts)
-  vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(
-    vim.lsp.handlers.hover,
-    { border = opts.border }
-  )
+local ui_border = 'rounded'
 
-  vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(
-    vim.lsp.handlers.signature_help,
-    { border = opts.border }
-  )
+local setupUI = function(opts)
+  ui_border = opts.border
 
   vim.diagnostic.config({
     float = { border = opts.border }
@@ -30,12 +24,12 @@ local defaultKeymaps = function(opts)
     end
   end
 
-  map('n', 'K', vim.lsp.buf.hover)
+  map('n', 'K', function() vim.lsp.buf.hover({ border = ui_border }) end)
   map('n', 'gd', vim.lsp.buf.definition)
   map('n', 'gD', vim.lsp.buf.declaration)
   map('n', 'gi', vim.lsp.buf.implementation)
   map('n', 'go', vim.lsp.buf.type_definition)
-  map('n', 'gs', vim.lsp.buf.signature_help)
+  map('n', 'gs', function() vim.lsp.buf.signature_help({ border = ui_border }) end)
   map('n', '<leader><F2>', vim.lsp.buf.rename)
   map({ 'n', 'v' }, '<leader>ff', async(vim.lsp.buf.format))
 
@@ -45,8 +39,8 @@ local defaultKeymaps = function(opts)
     map('x', '<leader>ca', vim.lsp.buf.code_action)
   end
 
-  map('n', '[d', vim.diagnostic.goto_prev)
-  map('n', ']d', vim.diagnostic.goto_next)
+  map('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end)
+  map('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end)
 end
 
 local mason = require("mason")
@@ -57,8 +51,7 @@ local cmp_nvim_lsp = require("cmp_nvim_lsp")
 setupUI({ border = "rounded" })
 mason.setup()
 mason_lspcfg.setup({
-  ensure_installed = {
-  }
+  ensure_installed = { "pyright", "ts_ls", "lua_ls" }
 })
 neodev.setup({})
 
@@ -69,17 +62,35 @@ local lsp_attach = function(client, bufnr)
   defaultKeymaps({ buffer = bufnr })
 end
 
-local lspconfig = require('lspconfig')
-mason_lspcfg.setup_handlers({
-  function(server_name)
-    lspconfig[server_name].setup({
-      on_attach = lsp_attach,
-      capabilities = lsp_capabilities,
-    })
+vim.lsp.config("*", { capabilities = lsp_capabilities })
+-- neodev only hooks the old lspconfig setup() path, so lua_ls needs the Neovim runtime spelled out here.
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      runtime = { version = "LuaJIT" },
+      workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
+      diagnostics = { globals = { "vim" } },
+    },
+  },
+})
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("CjLspAttach", { clear = true }),
+  callback = function(event)
+    lsp_attach(vim.lsp.get_client_by_id(event.data.client_id), event.buf)
   end,
 })
 
+local lspconfig = require('lspconfig')
+-- mason_lspcfg.setup_handlers({
+--   function(server_name)
+--     lspconfig[server_name].setup({
+--       on_attach = lsp_attach,
+--       capabilities = lsp_capabilities,
+--     })
+--   end,
+-- })
+
 SMap('n', '<leader>e', vim.diagnostic.open_float)
-SMap('n', ']e', vim.diagnostic.goto_next)
-SMap('n', '[e', vim.diagnostic.goto_prev)
+SMap('n', ']e', function() vim.diagnostic.jump({ count = 1, float = true }) end)
+SMap('n', '[e', function() vim.diagnostic.jump({ count = -1, float = true }) end)
 SMap({ 'n', 'v' }, '<leader>fg', ":Format<CR>")

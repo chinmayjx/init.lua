@@ -29,6 +29,24 @@ local shiftSuperTab = function(select_opts)
 end
 
 cmp.setup({
+  window = {
+    completion = cmp.config.window.bordered({
+      border = "rounded",
+      winhighlight = "Normal:Pmenu,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
+    }),
+    documentation = cmp.config.window.bordered({ border = "rounded" }),
+  },
+  formatting = {
+    fields = { "abbr", "kind", "menu" },
+    format = function(entry, item)
+      local labels = { nvim_lsp = "LSP", luasnip = "SNIP", buffer = "BUF", path = "PATH" }
+      item.menu = labels[entry.source.name] or entry.source.name
+      if vim.fn.strdisplaywidth(item.abbr) > 45 then
+        item.abbr = vim.fn.strcharpart(item.abbr, 0, 42) .. "…"
+      end
+      return item
+    end,
+  },
   snippet = {
     expand = function(args)
       luasnip.lsp_expand(args.body)

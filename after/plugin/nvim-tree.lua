@@ -1,11 +1,10 @@
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
-local defaultWidth = 30
+local defaultWidth = 34
 local nvtree = require('nvim-tree')
 local api = require('nvim-tree.api')
 local tree = api.tree
-local View = require('nvim-tree.view').View
 local cj_telescope = require("cj.telescope")
 
 local function grepInDir()
@@ -29,9 +28,20 @@ nvtree.setup({
   end,
   sync_root_with_cwd = true,
   sort_by = "case_sensitive",
+  renderer = {
+    root_folder_label = function(path) return "  " .. vim.fn.fnamemodify(path, ":t") .. " /" end,
+    group_empty = true,
+    highlight_git = "name",
+    indent_markers = { enable = true },
+    icons = { git_placement = "after", modified_placement = "after" },
+  },
+  filters = { custom = { "^\\.DS_Store$", "^\\.backups$", "^\\.git$" } },
+  modified = { enable = true },
+  update_focused_file = { enable = true },
   view = {
     width = defaultWidth,
     side = 'right',
+    signcolumn = "no",
     -- preserve_window_proportions = true,
   },
   actions = {
@@ -46,17 +56,10 @@ nvtree.setup({
     ignore = false
   }
 })
+local wide = false
 local WidthToggle = function()
-  local cw = View.width
-  if cw == defaultWidth then
-    View.width = cw * 2
-    tree.toggle()
-    tree.toggle()
-  else
-    View.width = cw / 2
-    tree.toggle()
-    tree.toggle()
-  end
+  wide = not wide
+  tree.resize(wide and defaultWidth * 2 or defaultWidth)
 end
 
 Map("n", "<leader>qq", function() tree.toggle({ path = vim.fn.getcwd() }) end)
