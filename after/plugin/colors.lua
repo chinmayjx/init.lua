@@ -28,7 +28,8 @@ end
 -- TransparentTheme({ module = "nightfox", theme = "nordfox" })
 require("catppuccin").setup({
   flavour = "mocha",
-  transparent_background = false,
+  -- The iTerm Glass profile paints a backdrop image behind default-background cells.
+  transparent_background = true,
   term_colors = true,
   color_overrides = { mocha = require("cj.palette") },
   styles = {
@@ -51,18 +52,18 @@ require("catppuccin").setup({
       NormalFloat = { fg = c.text, bg = c.mantle },
       FloatBorder = { fg = c.surface2, bg = c.mantle },
       FloatTitle = { fg = c.yellow, bg = c.mantle, bold = true },
-      WinSeparator = { fg = c.surface0, bg = c.base },
-      CursorLine = { bg = "#25292a" },
+      WinSeparator = { fg = c.surface1 },
+      CursorLine = { bg = c.surface0 },
       CursorLineNr = { fg = c.yellow, bold = true },
       LineNr = { fg = c.surface2 },
-      Visual = { bg = "#3c4642", bold = false },
+      Visual = { bg = c.surface2, bold = false },
       Search = { fg = c.yellow, bg = c.surface1 },
       IncSearch = { fg = c.crust, bg = c.yellow },
       MatchParen = { fg = c.yellow, bg = c.surface1, bold = true },
       StatusLine = { fg = c.text, bg = c.mantle },
       StatusLineNC = { fg = c.overlay0, bg = c.mantle },
-      WinBar = { fg = c.subtext0, bg = c.base },
-      WinBarNC = { fg = c.overlay0, bg = c.base },
+      WinBar = { fg = c.subtext0 },
+      WinBarNC = { fg = c.overlay0 },
       CjPath = { fg = c.overlay0 },
       CjFile = { fg = c.text, bold = true },
       CjModified = { fg = c.peach },
@@ -98,10 +99,10 @@ require("catppuccin").setup({
       PmenuSel = { fg = c.text, bg = c.surface1, bold = true },
       PmenuSbar = { bg = c.surface0 },
       PmenuThumb = { bg = c.surface2 },
-      DiagnosticVirtualTextError = { fg = c.red, bg = c.base },
-      DiagnosticVirtualTextWarn = { fg = c.yellow, bg = c.base },
-      DiagnosticVirtualTextInfo = { fg = c.blue, bg = c.base },
-      DiagnosticVirtualTextHint = { fg = c.teal, bg = c.base },
+      DiagnosticVirtualTextError = { fg = c.red },
+      DiagnosticVirtualTextWarn = { fg = c.yellow },
+      DiagnosticVirtualTextInfo = { fg = c.blue },
+      DiagnosticVirtualTextHint = { fg = c.teal },
     }
   end,
 })

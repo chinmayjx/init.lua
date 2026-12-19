@@ -52,11 +52,11 @@ require("lualine").setup({
   },
   winbar = {
     lualine_c = {
-      { "filename", path = 1, color = { fg = c.subtext0, bg = c.base }, symbols = { modified = "●", readonly = "", unnamed = "Untitled" } },
+      { "filename", path = 1, color = { fg = c.subtext0, bg = "NONE" }, symbols = { modified = "●", readonly = "", unnamed = "Untitled" } },
     },
   },
   inactive_winbar = {
-    lualine_c = { { "filename", path = 1, color = { fg = c.overlay0, bg = c.base } } },
+    lualine_c = { { "filename", path = 1, color = { fg = c.overlay0, bg = "NONE" } } },
   },
   extensions = { "nvim-tree", "quickfix", "fugitive" },
 })
